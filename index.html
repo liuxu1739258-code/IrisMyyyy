@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSchedule - 药品服用安排</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4A90D9;
+            --primary-dark: #357ABD;
+            --secondary-color: #7CB342;
+            --warning-color: #FF9800;
+            --danger-color: #F44336;
+            --success-color: #4CAF50;
+            --bg-color: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --border-color: #E0E0E0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --shadow-hover: 0 4px 16px rgba(0,0,0,0.15);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-xs);
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            text-decoration: none;
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 0.8rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        /* User Info */
+        .user-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .user-stat {
+            text-align: center;
+            padding: var(--spacing-md);
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+        }
+
+        .user-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .user-stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Medication List */
+        .medication-list {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        .medication-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .medication-item:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .medication-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--radius-md);
+            font-size: 1.5rem;
+        }
+
+        .medication-info {
+            flex: 1;
+        }
+
+        .medication-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .medication-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .medication-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        /* Timeline */
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: var(--spacing-xl);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-slot {
+            position: relative;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -26px;
+            width: 14px;
+            height: 14px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 3px solid var(--card-bg);
+            box-shadow: var(--shadow);
+        }
+
+        .timeline-time {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .timeline-period {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-left: var(--spacing-sm);
+        }
+
+        .timeline-medications {
+            display: grid;
+            gap: var(--spacing-sm);
+        }
+
+        .timeline-med-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-med-item:hover {
+            background: #e8e8e8;
+        }
+
+        .timeline-med-item.completed {
+            background: #e8f5e9;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .timeline-med-item .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-med-item.completed .checkbox {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .timeline-med-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .timeline-med-dosage {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Reminder List */
+        .reminder-list {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+        }
+
+        .reminder-time {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            min-width: 80px;
+        }
+
+        .reminder-info {
+            flex: 1;
+        }
+
+        .reminder-title {
+            font-weight: 600;
+        }
+
+        .reminder-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--success-color);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-md);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger-color);
+        }
+
+        .modal-body {
+            padding: var(--spacing-lg);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Help Section */
+        .help-section {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .help-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .help-title i {
+            color: var(--primary-color);
+        }
+
+        .help-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .help-content ul {
+            margin-left: var(--spacing-lg);
+            margin-top: var(--spacing-sm);
+        }
+
+        /* Conflict Warning */
+        .conflict-warning {
+            background: #fff3e0;
+            border-left: 4px solid var(--warning-color);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .conflict-warning-title {
+            font-weight: 600;
+            color: var(--warning-color);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: var(--spacing-lg);
+            right: var(--spacing-lg);
+            z-index: 300;
+        }
+
+        .toast {
+            background: var(--text-primary);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-sm);
+            animation: toastSlideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .toast.success {
+            background: var(--success-color);
+        }
+
+        .toast.error {
+            background: var(--danger-color);
+        }
+
+        .toast.warning {
+            background: var(--warning-color);
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Dashboard Stats */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.primary {
+            background: rgba(74, 144, 217, 0.1);
+            color: var(--primary-color);
+        }
+
+        .stat-icon.success {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.warning {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning-color);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .quick-action-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: var(--spacing-lg);
+            background: var(--card-bg);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            border-color: var(--primary-color);
+            background: rgba(74, 144, 217, 0.05);
+        }
+
+        .quick-action-btn i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-sm);
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: var(--card-bg);
+                flex-direction: column;
+                padding: var(--spacing-md);
+                box-shadow: var(--shadow);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .container {
+                padding: var(--spacing-md);
+            }
+
+            .card {
+                padding: var(--spacing-md);
+            }
+
+            .medication-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .medication-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .timeline {
+                padding-left: var(--spacing-lg);
+            }
+
+            .timeline-marker {
+                left: -18px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-pills"></i>
+                <span>MediSchedule</span>
+            </div>
+            <button class="menu-toggle" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#" class="active" data-section="home"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="#" data-section="stock"><i class="fas fa-boxes"></i> 药品库存</a></li>
+                <li><a href="#" data-section="myMeds"><i class="fas fa-capsules"></i> 我的用药</a></li>
+                <li><a href="#" data-section="schedule"><i class="fas fa-calendar-alt"></i> 服药计划</a></li>
+                <li><a href="#" data-section="reminders"><i class="fas fa-bell"></i> 提醒管理</a></li>
+                <li><a href="#" data-section="help"><i class="fas fa-question-circle"></i> 帮助</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <!-- User Selector -->
+            <div class="card" style="margin-bottom: var(--spacing-md);">
+                <div class="card-header" style="border-bottom: none; padding-bottom: 0;">
+                    <h2 class="card-title"><i class="fas fa-users"></i> 当前用户</h2>
+                    <button class="btn btn-primary btn-sm" onclick="openUserModal()">
+                        <i class="fas fa-plus"></i> 添加用户
+                    </button>
+                </div>
+                <div style="display: flex; gap: var(--spacing-sm); flex-wrap: wrap; padding-top: var(--spacing-md);">
+                    <div id="userSelector"></div>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-value" id="totalStock">0</div>
+                    <div class="stat-label">库存药品</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <div class="stat-value" id="totalMeds">0</div>
+                    <div class="stat-label">我的用药</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="completedToday">0</div>
+                    <div class="stat-label">今日已服</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value" id="pendingToday">0</div>
+                    <div class="stat-label">待服药品</div>
+                </div>
+            </div>
+
+            <!-- User Info Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-user"></i> 用户信息</h2>
+                    <button class="btn btn-primary btn-sm" onclick="toggleUserEdit()">
+                        <i class="fas fa-edit"></i> 编辑
+                    </button>
+                </div>
+                <div id="userInfoDisplay" class="user-info-grid">
+                    <div class="user-stat">
+                        <div class="user-stat-value" id="displayNickname">未设置</div>
+                        <div class="user-stat-label">昵称</div>
+                    </div>
+                    <div class="user-stat">
+                        <div class="user-stat-value" id="displayGender">未设置</div>
+                        <div class="user-stat-label">性别</div>
+                    </div>
+                    <div class="user-stat">
+                        <div class="user-stat-value" id="displayAge">--</div>
+                        <div class="user-stat-label">年龄</div>
+                    </div>
+                    <div class="user-stat">
+                        <div class="user-stat-value" id="displayConditions">--</div>
+                        <div class="user-stat-label">基础疾病</div>
+                    </div>
+                </div>
+                <form id="userInfoForm" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">昵称</label>
+                        <input type="text" class="form-control" id="userNickname" placeholder="请输入昵称">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">性别</label>
+                            <select class="form-control" id="userGender">
+                                <option value="">请选择</option>
+                                <option value="male">男</option>
+                                <option value="female">女</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">年龄</label>
+                            <input type="number" class="form-control" id="userAge" min="1" max="150" placeholder="请输入年龄">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">基础疾病（多个用逗号分隔）</label>
+                        <input type="text" class="form-control" id="userConditions" placeholder="如：高血压, 糖尿病">
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-sm); justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="toggleUserEdit()">取消</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-bolt"></i> 快捷操作</h2>
+                </div>
+                <div class="quick-actions">
+                    <div class="quick-action-btn" onclick="navigateTo('stock'); openStockModal();">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>添加库存</span>
+                    </div>
+                    <div class="quick-action-btn" onclick="navigateTo('myMeds'); openMyMedModal();">
+                        <i class="fas fa-capsules"></i>
+                        <span>添加用药</span>
+                    </div>
+                    <div class="quick-action-btn" onclick="navigateTo('schedule')">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>查看今日计划</span>
+                    </div>
+                    <div class="quick-action-btn" onclick="navigateTo('reminders')">
+                        <i class="fas fa-bell"></i>
+                        <span>设置提醒</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Schedule Preview -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-calendar-day"></i> 今日服药计划</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="navigateTo('schedule')">
+                        查看详情 <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div id="todaySchedulePreview">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>暂无服药计划</p>
+                        <button class="btn btn-primary" onclick="navigateTo('myMeds'); openMyMedModal();">
+                            <i class="fas fa-plus"></i> 添加用药
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stock Section (Global Medication Inventory) -->
+        <section id="stock" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-boxes"></i> 药品库存</h2>
+                    <button class="btn btn-primary" onclick="openStockModal()">
+                        <i class="fas fa-plus"></i> 添加药品
+                    </button>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">药品库存为所有用户共享，在此管理家庭药品储备。</p>
+                <div id="stockList" class="medication-list">
+                    <div class="empty-state">
+                        <i class="fas fa-boxes"></i>
+                        <p>暂无药品库存</p>
+                        <button class="btn btn-primary" onclick="openStockModal()">
+                            <i class="fas fa-plus"></i> 添加第一个药品
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- My Medications Section (User-specific) -->
+        <section id="myMeds" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-capsules"></i> 我的用药</h2>
+                    <button class="btn btn-primary" onclick="openMyMedModal()">
+                        <i class="fas fa-plus"></i> 添加用药
+                    </button>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">
+                    当前用户: <strong id="currentUserName">--</strong> | 配置个人的用药需求，系统将据此生成服药计划。
+                </p>
+                <div id="myMedsList" class="medication-list">
+                    <div class="empty-state">
+                        <i class="fas fa-pills"></i>
+                        <p>暂无用药记录</p>
+                        <button class="btn btn-primary" onclick="openMyMedModal()">
+                            <i class="fas fa-plus"></i> 添加第一个用药
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Schedule Section -->
+        <section id="schedule" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-calendar-alt"></i> 服药计划</h2>
+                    <div class="date-picker">
+                        <button class="btn btn-secondary btn-sm" onclick="changeDate(-1)">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <input type="date" class="form-control" id="scheduleDate" style="width: auto;">
+                        <button class="btn btn-secondary btn-sm" onclick="changeDate(1)">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="timeline-header">
+                    <button class="btn btn-primary" onclick="generateSchedule()">
+                        <i class="fas fa-magic"></i> 生成服药计划
+                    </button>
+                </div>
+                <div id="scheduleTimeline" class="timeline">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>暂无服药计划</p>
+                        <p style="font-size: 0.9rem;">请先添加药品，然后点击"生成服药计划"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reminders Section -->
+        <section id="reminders" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-bell"></i> 提醒管理</h2>
+                    <button class="btn btn-primary" onclick="requestNotificationPermission()">
+                        <i class="fas fa-bell"></i> 开启通知权限
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">提前提醒时间</label>
+                    <select class="form-control" id="advanceMinutes" style="max-width: 200px;" onchange="saveReminderSettings()">
+                        <option value="5">提前 5 分钟</option>
+                        <option value="10" selected>提前 10 分钟</option>
+                        <option value="15">提前 15 分钟</option>
+                        <option value="30">提前 30 分钟</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" style="display: flex; align-items: center; gap: 10px;">
+                        <span>声音提醒</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="soundEnabled" checked onchange="saveReminderSettings()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </label>
+                </div>
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border-color);">
+                <h3 style="margin-bottom: 15px;">今日提醒列表</h3>
+                <div id="reminderList" class="reminder-list">
+                    <div class="empty-state">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>暂无提醒</p>
+                        <p style="font-size: 0.9rem;">生成服药计划后将自动创建提醒</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Help Section -->
+        <section id="help" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-question-circle"></i> 使用帮助</h2>
+                </div>
+                <div class="help-section">
+                    <h3 class="help-title"><i class="fas fa-users"></i> 多用户管理</h3>
+                    <div class="help-content">
+                        <p>支持多用户管理，适合家庭使用：</p>
+                        <ul>
+                            <li>在首页可以添加和切换不同用户</li>
+                            <li>每个用户有独立的用药需求和服药计划</li>
+                            <li>药品库存为所有用户共享</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="help-section">
+                    <h3 class="help-title"><i class="fas fa-boxes"></i> 药品库存</h3>
+                    <div class="help-content">
+                        <p>管理家庭药品储备（所有用户共享）：</p>
+                        <ul>
+                            <li><strong>药品名称</strong>：输入药品的完整名称</li>
+                            <li><strong>库存数量</strong>：当前药品的剩余数量</li>
+                            <li>库存不足时系统会提醒补充</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="help-section">
+                    <h3 class="help-title"><i class="fas fa-capsules"></i> 我的用药</h3>
+                    <div class="help-content">
+                        <p>配置个人的用药需求（每个用户独立）：</p>
+                        <ul>
+                            <li><strong>选择药品</strong>：从库存中选择需要服用的药品</li>
+                            <li><strong>服用要求</strong>：选择饭前、饭后、睡前或随时服用</li>
+                            <li><strong>用量</strong>：每次服用的剂量（如：1片、2粒）</li>
+                            <li><strong>每日频次</strong>：每天需要服用的次数</li>
+                            <li><strong>截止日期</strong>：药品服用的结束日期</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="help-section">
+                    <h3 class="help-title"><i class="fas fa-calendar-alt"></i> 服药计划</h3>
+                    <div class="help-content">
+                        <p>系统会根据当前用户的用药需求智能生成服药计划：</p>
+                        <ul>
+                            <li>根据服用要求自动分配最佳服药时间</li>
+                            <li>检查药物冲突，避免同时服用过多药物</li>
+                            <li>点击药品可标记为已服用</li>
+                            <li>可按日期查看不同日期的服药计划</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="help-section">
+                    <h3 class="help-title"><i class="fas fa-bell"></i> 提醒功能</h3>
+                    <div class="help-content">
+                        <p>设置服药提醒，确保按时服药：</p>
+                        <ul>
+                            <li>需要授权浏览器通知权限</li>
+                            <li>可设置提前提醒时间（5-30分钟）</li>
+                            <li>支持声音提醒</li>
+                            <li>请保持页面打开以接收提醒</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="help-section">
+                    <h3 class="help-title"><i class="fas fa-database"></i> 数据存储</h3>
+                    <div class="help-content">
+                        <p>所有数据保存在浏览器本地存储中：</p>
+                        <ul>
+                            <li>刷新页面不会丢失数据</li>
+                            <li>清除浏览器数据会导致数据丢失</li>
+                            <li>建议定期备份重要信息</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">添加用户</h3>
+                <button class="modal-close" onclick="closeUserModal()">&times;</button>
+            </div>
+            <form id="newUserForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">昵称 *</label>
+                        <input type="text" class="form-control" id="newUserNickname" required placeholder="请输入昵称">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">性别</label>
+                            <select class="form-control" id="newUserGender">
+                                <option value="">请选择</option>
+                                <option value="male">男</option>
+                                <option value="female">女</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">年龄</label>
+                            <input type="number" class="form-control" id="newUserAge" min="1" max="150" placeholder="请输入年龄">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock Modal (Global Medication Inventory) -->
+    <div class="modal-overlay" id="stockModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="stockModalTitle">添加药品库存</h3>
+                <button class="modal-close" onclick="closeStockModal()">&times;</button>
+            </div>
+            <form id="stockForm">
+                <div class="modal-body">
+                    <input type="hidden" id="stockId">
+                    <div class="form-group">
+                        <label class="form-label">药品名称 *</label>
+                        <input type="text" class="form-control" id="stockName" required placeholder="请输入药品名称">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">库存数量</label>
+                        <input type="number" class="form-control" id="stockQuantity" min="0" placeholder="当前剩余数量">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeStockModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Medication Modal (User-specific) -->
+    <div class="modal-overlay" id="myMedModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="myMedModalTitle">添加用药</h3>
+                <button class="modal-close" onclick="closeMyMedModal()">&times;</button>
+            </div>
+            <form id="myMedForm">
+                <div class="modal-body">
+                    <input type="hidden" id="myMedId">
+                    <div class="form-group">
+                        <label class="form-label">选择药品 *</label>
+                        <select class="form-control" id="myMedStockId" required>
+                            <option value="">请选择药品</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">服用要求 *</label>
+                            <select class="form-control" id="myMedRequirement" required>
+                                <option value="">请选择</option>
+                                <option value="before_meal">饭前服用</option>
+                                <option value="after_meal">饭后服用</option>
+                                <option value="before_sleep">睡前服用</option>
+                                <option value="anytime">随时服用</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">用量 *</label>
+                            <input type="text" class="form-control" id="myMedDosage" required placeholder="如：1片、2粒">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">每日频次 *</label>
+                            <select class="form-control" id="myMedFrequency" required>
+                                <option value="1">每日1次</option>
+                                <option value="2">每日2次</option>
+                                <option value="3">每日3次</option>
+                                <option value="4">每日4次</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">截止日期</label>
+                            <input type="date" class="form-control" id="myMedEndDate">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeMyMedModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ==================== Storage Manager ====================
+        const StorageManager = {
+            get(key) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : null;
+                } catch (e) {
+                    console.error('Storage get error:', e);
+                    return null;
+                }
+            },
+            set(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                    return true;
+                } catch (e) {
+                    console.error('Storage set error:', e);
+                    return false;
+                }
+            },
+            remove(key) {
+                localStorage.removeItem(key);
+            }
+        };
+
+        // ==================== User Manager (Multi-user support) ====================
+        const UserManager = {
+            getUsers() {
+                return StorageManager.get('users') || [];
+            },
+            saveUsers(users) {
+                StorageManager.set('users', users);
+            },
+            getCurrentUserId() {
+                return StorageManager.get('currentUserId') || null;
+            },
+            setCurrentUserId(id) {
+                StorageManager.set('currentUserId', id);
+            },
+            getCurrentUser() {
+                const users = this.getUsers();
+                const currentId = this.getCurrentUserId();
+                return users.find(u => u.id === currentId) || null;
+            },
+            addUser(userData) {
+                const users = this.getUsers();
+                userData.id = Date.now().toString();
+                users.push(userData);
+                this.saveUsers(users);
+                if (users.length === 1) {
+                    this.setCurrentUserId(userData.id);
+                }
+                return userData;
+            },
+            updateUser(id, updatedData) {
+                const users = this.getUsers();
+                const index = users.findIndex(u => u.id === id);
+                if (index !== -1) {
+                    users[index] = { ...users[index], ...updatedData };
+                    this.saveUsers(users);
+                    return true;
+                }
+                return false;
+            },
+            deleteUser(id) {
+                let users = this.getUsers().filter(u => u.id !== id);
+                this.saveUsers(users);
+                if (this.getCurrentUserId() === id) {
+                    this.setCurrentUserId(users.length > 0 ? users[0].id : null);
+                }
+            },
+            switchUser(id) {
+                this.setCurrentUserId(id);
+                this.updateDisplay();
+                renderUserSelector();
+                updateDashboard();
+            },
+            updateDisplay() {
+                const user = this.getCurrentUser();
+                if (user) {
+                    document.getElementById('displayNickname').textContent = user.nickname || '未设置';
+                    document.getElementById('displayGender').textContent =
+                        user.gender === 'male' ? '男' : user.gender === 'female' ? '女' : '未设置';
+                    document.getElementById('displayAge').textContent = user.age || '--';
+                    document.getElementById('displayConditions').textContent =
+                        user.diseases && user.diseases.length > 0 ? user.diseases.join(', ') : '--';
+                    const currentUserNameEl = document.getElementById('currentUserName');
+                    if (currentUserNameEl) currentUserNameEl.textContent = user.nickname || '未命名';
+                } else {
+                    document.getElementById('displayNickname').textContent = '请添加用户';
+                    document.getElementById('displayGender').textContent = '--';
+                    document.getElementById('displayAge').textContent = '--';
+                    document.getElementById('displayConditions').textContent = '--';
+                    const currentUserNameEl = document.getElementById('currentUserName');
+                    if (currentUserNameEl) currentUserNameEl.textContent = '请先添加用户';
+                }
+            }
+        };
+
+        // ==================== Stock Manager (Global Medication Inventory) ====================
+        const StockManager = {
+            getStock() {
+                return StorageManager.get('medicationStock') || [];
+            },
+            saveStock(stock) {
+                StorageManager.set('medicationStock', stock);
+            },
+            addMedication(medData) {
+                const stock = this.getStock();
+                medData.id = Date.now().toString();
+                stock.push(medData);
+                this.saveStock(stock);
+                return medData;
+            },
+            updateMedication(id, updatedData) {
+                const stock = this.getStock();
+                const index = stock.findIndex(m => m.id === id);
+                if (index !== -1) {
+                    stock[index] = { ...stock[index], ...updatedData };
+                    this.saveStock(stock);
+                    return true;
+                }
+                return false;
+            },
+            deleteMedication(id) {
+                const stock = this.getStock().filter(m => m.id !== id);
+                this.saveStock(stock);
+            },
+            getMedicationById(id) {
+                return this.getStock().find(m => m.id === id);
+            }
+        };
+
+        // ==================== User Medication Manager (User-specific) ====================
+        const UserMedManager = {
+            getUserMeds(userId) {
+                return StorageManager.get(`userMeds_${userId}`) || [];
+            },
+            saveUserMeds(userId, meds) {
+                StorageManager.set(`userMeds_${userId}`, meds);
+            },
+            addMed(userId, medData) {
+                const meds = this.getUserMeds(userId);
+                medData.id = Date.now().toString();
+                meds.push(medData);
+                this.saveUserMeds(userId, meds);
+                return medData;
+            },
+            updateMed(userId, id, updatedData) {
+                const meds = this.getUserMeds(userId);
+                const index = meds.findIndex(m => m.id === id);
+                if (index !== -1) {
+                    meds[index] = { ...meds[index], ...updatedData };
+                    this.saveUserMeds(userId, meds);
+                    return true;
+                }
+                return false;
+            },
+            deleteMed(userId, id) {
+                const meds = this.getUserMeds(userId).filter(m => m.id !== id);
+                this.saveUserMeds(userId, meds);
+            },
+            getMedById(userId, id) {
+                return this.getUserMeds(userId).find(m => m.id === id);
+            }
+        };
+
+        // ==================== Conflict Checker ====================
+        const ConflictChecker = {
+            checkConflicts(medications, timeSlot) {
+                const conflicts = [];
+                if (medications.length > 3) {
+                    conflicts.push({
+                        type: 'quantity',
+                        message: `该时间段药品数量过多（${medications.length}种），建议分散服用`
+                    });
+                }
+                return conflicts;
+            }
+        };
+
+        // ==================== Schedule Generator ====================
+        const ScheduleGenerator = {
+            timeSlots: {
+                before_meal: [
+                    { time: '07:00', period: '早餐前' },
+                    { time: '11:30', period: '午餐前' },
+                    { time: '17:30', period: '晚餐前' }
+                ],
+                after_meal: [
+                    { time: '08:00', period: '早餐后' },
+                    { time: '12:30', period: '午餐后' },
+                    { time: '18:30', period: '晚餐后' }
+                ],
+                before_sleep: [
+                    { time: '21:30', period: '睡前' }
+                ],
+                anytime: [
+                    { time: '10:00', period: '上午' },
+                    { time: '15:00', period: '下午' },
+                    { time: '20:00', period: '晚间' }
+                ]
+            },
+
+            generateSchedule(userId, date) {
+                const userMeds = UserMedManager.getUserMeds(userId);
+                const schedule = [];
+                const dateStr = date || this.formatDate(new Date());
+
+                userMeds.forEach(med => {
+                    if (med.endDate && med.endDate < dateStr) return;
+
+                    const stockItem = StockManager.getMedicationById(med.stockId);
+                    if (!stockItem) return;
+
+                    const slots = this.timeSlots[med.requirement] || this.timeSlots.anytime;
+                    const frequency = parseInt(med.frequency) || 1;
+                    const selectedSlots = slots.slice(0, Math.min(frequency, slots.length));
+
+                    selectedSlots.forEach(slot => {
+                        let existingSlot = schedule.find(s => s.time === slot.time);
+                        if (!existingSlot) {
+                            existingSlot = {
+                                time: slot.time,
+                                period: slot.period,
+                                medications: []
+                            };
+                            schedule.push(existingSlot);
+                        }
+                        existingSlot.medications.push({
+                            id: med.id,
+                            stockId: med.stockId,
+                            name: stockItem.name,
+                            dosage: med.dosage,
+                            completed: false
+                        });
+                    });
+                });
+
+                schedule.sort((a, b) => a.time.localeCompare(b.time));
+
+                const conflicts = [];
+                schedule.forEach(slot => {
+                    const slotConflicts = ConflictChecker.checkConflicts(slot.medications, slot);
+                    conflicts.push(...slotConflicts);
+                });
+
+                return { schedule, conflicts, date: dateStr, userId };
+            },
+
+            formatDate(date) {
+                return date.toISOString().split('T')[0];
+            },
+
+            getScheduleForDate(userId, date) {
+                const key = `schedule_${userId}_${date}`;
+                return StorageManager.get(key);
+            },
+
+            saveScheduleForDate(userId, date, scheduleData) {
+                const key = `schedule_${userId}_${date}`;
+                StorageManager.set(key, scheduleData);
+            }
+        };
+
+        // ==================== Reminder Manager ====================
+        const ReminderManager = {
+            checkInterval: null,
+            notifiedTimes: new Set(),
+
+            getSettings() {
+                return StorageManager.get('reminderSettings') || {
+                    advanceMinutes: 10,
+                    soundEnabled: true
+                };
+            },
+
+            saveSettings(settings) {
+                StorageManager.set('reminderSettings', settings);
+            },
+
+            startChecking() {
+                if (this.checkInterval) clearInterval(this.checkInterval);
+                this.checkInterval = setInterval(() => this.checkReminders(), 60000);
+                this.checkReminders();
+            },
+
+            stopChecking() {
+                if (this.checkInterval) {
+                    clearInterval(this.checkInterval);
+                    this.checkInterval = null;
+                }
+            },
+
+            checkReminders() {
+                const userId = UserManager.getCurrentUserId();
+                if (!userId) return;
+
+                const settings = this.getSettings();
+                const now = new Date();
+                const today = ScheduleGenerator.formatDate(now);
+                const scheduleData = ScheduleGenerator.getScheduleForDate(userId, today);
+
+                if (!scheduleData || !scheduleData.schedule) return;
+
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                scheduleData.schedule.forEach(slot => {
+                    const [hours, minutes] = slot.time.split(':').map(Number);
+                    const slotMinutes = hours * 60 + minutes;
+                    const reminderMinutes = slotMinutes - settings.advanceMinutes;
+
+                    const timeKey = `${userId}_${today}_${slot.time}`;
+                    if (this.notifiedTimes.has(timeKey)) return;
+
+                    if (currentMinutes >= reminderMinutes && currentMinutes < slotMinutes) {
+                        const uncompletedMeds = slot.medications.filter(m => !m.completed);
+                        if (uncompletedMeds.length > 0) {
+                            this.triggerReminder(slot, uncompletedMeds, settings);
+                            this.notifiedTimes.add(timeKey);
+                        }
+                    }
+                });
+            },
+
+            triggerReminder(slot, medications, settings) {
+                const medNames = medications.map(m => m.name).join(', ');
+                const message = `${slot.time} ${slot.period}：${medNames}`;
+
+                if (Notification.permission === 'granted') {
+                    new Notification('MediSchedule 服药提醒', {
+                        body: message,
+                        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💊</text></svg>'
+                    });
+                }
+
+                if (settings.soundEnabled) {
+                    this.playSound();
+                }
+
+                showToast(message, 'warning');
+            },
+
+            playSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.value = 0.3;
+
+                oscillator.start();
+                setTimeout(() => {
+                    oscillator.stop();
+                    audioContext.close();
+                }, 200);
+
+                setTimeout(() => {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = 1000;
+                    osc.type = 'sine';
+                    gain.gain.value = 0.3;
+                    osc.start();
+                    setTimeout(() => { osc.stop(); ctx.close(); }, 200);
+                }, 300);
+            }
+        };
+
+        // ==================== UI Functions ====================
+
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'times-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // Navigation
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            const navLink = document.querySelector(`[data-section="${sectionId}"]`);
+            if (navLink) navLink.classList.add('active');
+
+            if (sectionId === 'schedule') {
+                const today = ScheduleGenerator.formatDate(new Date());
+                document.getElementById('scheduleDate').value = today;
+                renderSchedule(today);
+            } else if (sectionId === 'reminders') {
+                renderReminders();
+            } else if (sectionId === 'stock') {
+                renderStockList();
+            } else if (sectionId === 'myMeds') {
+                renderMyMedsList();
+            } else if (sectionId === 'home') {
+                updateDashboard();
+            }
+        }
+
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        // User Selector
+        function renderUserSelector() {
+            const container = document.getElementById('userSelector');
+            const users = UserManager.getUsers();
+            const currentId = UserManager.getCurrentUserId();
+
+            if (users.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">暂无用户，请添加用户</p>';
+                return;
+            }
+
+            container.innerHTML = users.map(user => `
+                <button class="btn ${user.id === currentId ? 'btn-primary' : 'btn-secondary'}"
+                        onclick="UserManager.switchUser('${user.id}')" style="margin-right: 8px; margin-bottom: 8px;">
+                    <i class="fas fa-user"></i> ${user.nickname || '未命名'}
+                </button>
+            `).join('') + `
+                <button class="btn btn-danger btn-sm" onclick="deleteCurrentUser()" style="margin-left: 8px;" title="删除当前用户">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+        }
+
+        function deleteCurrentUser() {
+            const currentUser = UserManager.getCurrentUser();
+            if (!currentUser) return;
+            if (confirm(`确定要删除用户"${currentUser.nickname}"吗？该用户的所有用药记录和计划都将被删除。`)) {
+                UserManager.deleteUser(currentUser.id);
+                renderUserSelector();
+                UserManager.updateDisplay();
+                updateDashboard();
+                showToast('用户已删除', 'success');
+            }
+        }
+
+        // User Modal
+        function openUserModal() {
+            document.getElementById('userModal').classList.add('active');
+            document.getElementById('newUserForm').reset();
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        // User Info Edit
+        function toggleUserEdit() {
+            const display = document.getElementById('userInfoDisplay');
+            const form = document.getElementById('userInfoForm');
+            const isEditing = form.style.display !== 'none';
+
+            if (isEditing) {
+                display.style.display = 'grid';
+                form.style.display = 'none';
+            } else {
+                const user = UserManager.getCurrentUser();
+                if (!user) {
+                    showToast('请先添加用户', 'warning');
+                    return;
+                }
+                document.getElementById('userNickname').value = user.nickname || '';
+                document.getElementById('userGender').value = user.gender || '';
+                document.getElementById('userAge').value = user.age || '';
+                document.getElementById('userConditions').value = user.diseases ? user.diseases.join(', ') : '';
+                display.style.display = 'none';
+                form.style.display = 'block';
+            }
+        }
+
+        // Stock Modal (Global Medication Inventory)
+        function openStockModal(id = null) {
+            const modal = document.getElementById('stockModal');
+            const title = document.getElementById('stockModalTitle');
+            const form = document.getElementById('stockForm');
+
+            form.reset();
+            document.getElementById('stockId').value = '';
+
+            if (id) {
+                const med = StockManager.getMedicationById(id);
+                if (med) {
+                    title.textContent = '编辑药品库存';
+                    document.getElementById('stockId').value = med.id;
+                    document.getElementById('stockName').value = med.name;
+                    document.getElementById('stockQuantity').value = med.stock || '';
+                }
+            } else {
+                title.textContent = '添加药品库存';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeStockModal() {
+            document.getElementById('stockModal').classList.remove('active');
+        }
+
+        // Render Stock List
+        function renderStockList() {
+            const container = document.getElementById('stockList');
+            const stock = StockManager.getStock();
+
+            if (stock.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-boxes"></i>
+                        <p>暂无药品库存</p>
+                        <button class="btn btn-primary" onclick="openStockModal()">
+                            <i class="fas fa-plus"></i> 添加第一个药品
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = stock.map(med => `
+                <div class="medication-item">
+                    <div class="medication-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="medication-info">
+                        <div class="medication-name">${med.name}</div>
+                        <div class="medication-details">
+                            库存: ${med.stock || 0}
+                        </div>
+                    </div>
+                    <div class="medication-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="openStockModal('${med.id}')">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteStock('${med.id}')">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteStock(id) {
+            if (confirm('确定要删除这个药品吗？')) {
+                StockManager.deleteMedication(id);
+                renderStockList();
+                updateDashboard();
+                showToast('药品已删除', 'success');
+            }
+        }
+
+        // My Medication Modal (User-specific)
+        function openMyMedModal(id = null) {
+            const userId = UserManager.getCurrentUserId();
+            if (!userId) {
+                showToast('请先添加用户', 'warning');
+                return;
+            }
+
+            const modal = document.getElementById('myMedModal');
+            const title = document.getElementById('myMedModalTitle');
+            const form = document.getElementById('myMedForm');
+            const stockSelect = document.getElementById('myMedStockId');
+
+            // Populate stock options
+            const stock = StockManager.getStock();
+            stockSelect.innerHTML = '<option value="">请选择药品</option>' +
+                stock.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+            form.reset();
+            document.getElementById('myMedId').value = '';
+
+            if (id) {
+                const med = UserMedManager.getMedById(userId, id);
+                if (med) {
+                    title.textContent = '编辑用药';
+                    document.getElementById('myMedId').value = med.id;
+                    document.getElementById('myMedStockId').value = med.stockId;
+                    document.getElementById('myMedRequirement').value = med.requirement;
+                    document.getElementById('myMedDosage').value = med.dosage;
+                    document.getElementById('myMedFrequency').value = med.frequency;
+                    document.getElementById('myMedEndDate').value = med.endDate || '';
+                }
+            } else {
+                title.textContent = '添加用药';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeMyMedModal() {
+            document.getElementById('myMedModal').classList.remove('active');
+        }
+
+        // Render My Medications List
+        function renderMyMedsList() {
+            const container = document.getElementById('myMedsList');
+            const userId = UserManager.getCurrentUserId();
+            const currentUserNameEl = document.getElementById('currentUserName');
+            const currentUser = UserManager.getCurrentUser();
+
+            if (currentUserNameEl) {
+                currentUserNameEl.textContent = currentUser ? currentUser.nickname : '请先添加用户';
+            }
+
+            if (!userId) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-plus"></i>
+                        <p>请先添加用户</p>
+                        <button class="btn btn-primary" onclick="openUserModal()">
+                            <i class="fas fa-plus"></i> 添加用户
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const meds = UserMedManager.getUserMeds(userId);
+
+            if (meds.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-pills"></i>
+                        <p>暂无用药记录</p>
+                        <button class="btn btn-primary" onclick="openMyMedModal()">
+                            <i class="fas fa-plus"></i> 添加第一个用药
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const requirementLabels = {
+                before_meal: '饭前服用',
+                after_meal: '饭后服用',
+                before_sleep: '睡前服用',
+                anytime: '随时服用'
+            };
+
+            container.innerHTML = meds.map(med => {
+                const stockItem = StockManager.getMedicationById(med.stockId);
+                const medName = stockItem ? stockItem.name : '(药品已删除)';
+                return `
+                    <div class="medication-item">
+                        <div class="medication-icon">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="medication-info">
+                            <div class="medication-name">${medName}</div>
+                            <div class="medication-details">
+                                ${requirementLabels[med.requirement] || '随时服用'} | ${med.dosage} | 每日${med.frequency}次
+                                ${med.endDate ? ` | 截止: ${med.endDate}` : ''}
+                            </div>
+                        </div>
+                        <div class="medication-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="openMyMedModal('${med.id}')">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteMyMed('${med.id}')">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteMyMed(id) {
+            const userId = UserManager.getCurrentUserId();
+            if (!userId) return;
+            if (confirm('确定要删除这个用药记录吗？')) {
+                UserMedManager.deleteMed(userId, id);
+                renderMyMedsList();
+                updateDashboard();
+                showToast('用药记录已删除', 'success');
+            }
+        }
+
+        // Schedule Functions
+        function generateSchedule() {
+            const userId = UserManager.getCurrentUserId();
+            if (!userId) {
+                showToast('请先添加用户', 'warning');
+                return;
+            }
+
+            const userMeds = UserMedManager.getUserMeds(userId);
+            if (userMeds.length === 0) {
+                showToast('请先添加用药', 'warning');
+                return;
+            }
+
+            const date = document.getElementById('scheduleDate').value;
+            const result = ScheduleGenerator.generateSchedule(userId, date);
+            ScheduleGenerator.saveScheduleForDate(userId, date, result);
+
+            if (result.conflicts.length > 0) {
+                result.conflicts.forEach(c => showToast(c.message, 'warning'));
+            }
+
+            renderSchedule(date);
+            updateDashboard();
+            showToast('服药计划已生成', 'success');
+        }
+
+        function renderSchedule(date) {
+            const container = document.getElementById('scheduleTimeline');
+            const userId = UserManager.getCurrentUserId();
+
+            if (!userId) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-plus"></i>
+                        <p>请先添加用户</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const scheduleData = ScheduleGenerator.getScheduleForDate(userId, date);
+
+            if (!scheduleData || !scheduleData.schedule || scheduleData.schedule.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>暂无服药计划</p>
+                        <p style="font-size: 0.9rem;">请先添加用药，然后点击"生成服药计划"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            if (scheduleData.conflicts && scheduleData.conflicts.length > 0) {
+                html += `
+                    <div class="conflict-warning">
+                        <div class="conflict-warning-title">
+                            <i class="fas fa-exclamation-triangle"></i> 注意事项
+                        </div>
+                        ${scheduleData.conflicts.map(c => `<p>${c.message}</p>`).join('')}
+                    </div>
+                `;
+            }
+
+            html += scheduleData.schedule.map(slot => `
+                <div class="timeline-slot">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-time">
+                        ${slot.time}
+                        <span class="timeline-period">${slot.period}</span>
+                    </div>
+                    <div class="timeline-medications">
+                        ${slot.medications.map(med => `
+                            <div class="timeline-med-item ${med.completed ? 'completed' : ''}"
+                                 onclick="toggleMedicationComplete('${date}', '${slot.time}', '${med.id}')">
+                                <div class="checkbox">
+                                    ${med.completed ? '<i class="fas fa-check"></i>' : ''}
+                                </div>
+                                <span class="timeline-med-name">${med.name}</span>
+                                <span class="timeline-med-dosage">${med.dosage}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        function toggleMedicationComplete(date, time, medId) {
+            const userId = UserManager.getCurrentUserId();
+            if (!userId) return;
+
+            const scheduleData = ScheduleGenerator.getScheduleForDate(userId, date);
+            if (!scheduleData) return;
+
+            const slot = scheduleData.schedule.find(s => s.time === time);
+            if (!slot) return;
+
+            const med = slot.medications.find(m => m.id === medId);
+            if (!med) return;
+
+            med.completed = !med.completed;
+            ScheduleGenerator.saveScheduleForDate(userId, date, scheduleData);
+            renderSchedule(date);
+            updateDashboard();
+
+            showToast(med.completed ? '已标记为已服用' : '已取消标记', 'success');
+        }
+
+        function changeDate(delta) {
+            const dateInput = document.getElementById('scheduleDate');
+            const currentDate = new Date(dateInput.value);
+            currentDate.setDate(currentDate.getDate() + delta);
+            dateInput.value = ScheduleGenerator.formatDate(currentDate);
+            renderSchedule(dateInput.value);
+        }
+
+        // Reminder Functions
+        function renderReminders() {
+            const container = document.getElementById('reminderList');
+            const userId = UserManager.getCurrentUserId();
+            const today = ScheduleGenerator.formatDate(new Date());
+            const settings = ReminderManager.getSettings();
+
+            document.getElementById('advanceMinutes').value = settings.advanceMinutes;
+            document.getElementById('soundEnabled').checked = settings.soundEnabled;
+
+            if (!userId) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-plus"></i>
+                        <p>请先添加用户</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const scheduleData = ScheduleGenerator.getScheduleForDate(userId, today);
+
+            if (!scheduleData || !scheduleData.schedule || scheduleData.schedule.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>暂无提醒</p>
+                        <p style="font-size: 0.9rem;">生成服药计划后将自动创建提醒</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = scheduleData.schedule.map(slot => {
+                const uncompletedCount = slot.medications.filter(m => !m.completed).length;
+                const allCompleted = uncompletedCount === 0;
+
+                return `
+                    <div class="reminder-item" style="${allCompleted ? 'opacity: 0.5;' : ''}">
+                        <div class="reminder-time">${slot.time}</div>
+                        <div class="reminder-info">
+                            <div class="reminder-title">${slot.period}</div>
+                            <div class="reminder-desc">
+                                ${slot.medications.map(m => m.name).join(', ')}
+                                ${allCompleted ? ' (已完成)' : ` (${uncompletedCount}种待服)`}
+                            </div>
+                        </div>
+                        ${allCompleted ? '<i class="fas fa-check-circle" style="color: var(--success-color); font-size: 1.5rem;"></i>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveReminderSettings() {
+            const settings = {
+                advanceMinutes: parseInt(document.getElementById('advanceMinutes').value),
+                soundEnabled: document.getElementById('soundEnabled').checked
+            };
+            ReminderManager.saveSettings(settings);
+            showToast('提醒设置已保存', 'success');
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('您的浏览器不支持通知功能', 'error');
+                return;
+            }
+
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    showToast('通知权限已开启', 'success');
+                    ReminderManager.startChecking();
+                } else {
+                    showToast('通知权限被拒绝', 'error');
+                }
+            });
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            const stock = StockManager.getStock();
+            const userId = UserManager.getCurrentUserId();
+            const today = ScheduleGenerator.formatDate(new Date());
+
+            document.getElementById('totalStock').textContent = stock.length;
+
+            if (userId) {
+                const userMeds = UserMedManager.getUserMeds(userId);
+                document.getElementById('totalMeds').textContent = userMeds.length;
+
+                const scheduleData = ScheduleGenerator.getScheduleForDate(userId, today);
+                let completed = 0;
+                let pending = 0;
+
+                if (scheduleData && scheduleData.schedule) {
+                    scheduleData.schedule.forEach(slot => {
+                        slot.medications.forEach(med => {
+                            if (med.completed) completed++;
+                            else pending++;
+                        });
+                    });
+                }
+
+                document.getElementById('completedToday').textContent = completed;
+                document.getElementById('pendingToday').textContent = pending;
+            } else {
+                document.getElementById('totalMeds').textContent = 0;
+                document.getElementById('completedToday').textContent = 0;
+                document.getElementById('pendingToday').textContent = 0;
+            }
+
+            renderTodayPreview();
+            renderUserSelector();
+        }
+
+        function renderTodayPreview() {
+            const container = document.getElementById('todaySchedulePreview');
+            const userId = UserManager.getCurrentUserId();
+            const today = ScheduleGenerator.formatDate(new Date());
+
+            if (!userId) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-plus"></i>
+                        <p>请先添加用户</p>
+                        <button class="btn btn-primary" onclick="openUserModal()">
+                            <i class="fas fa-plus"></i> 添加用户
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const scheduleData = ScheduleGenerator.getScheduleForDate(userId, today);
+
+            if (!scheduleData || !scheduleData.schedule || scheduleData.schedule.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>暂无服药计划</p>
+                        <button class="btn btn-primary" onclick="navigateTo('myMeds'); openMyMedModal();">
+                            <i class="fas fa-plus"></i> 添加用药
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+            let nextSlot = null;
+            for (const slot of scheduleData.schedule) {
+                const [h, m] = slot.time.split(':').map(Number);
+                const slotMinutes = h * 60 + m;
+                const hasUncompleted = slot.medications.some(med => !med.completed);
+                if (slotMinutes >= currentMinutes && hasUncompleted) {
+                    nextSlot = slot;
+                    break;
+                }
+            }
+
+            if (!nextSlot) {
+                const allCompleted = scheduleData.schedule.every(slot =>
+                    slot.medications.every(med => med.completed)
+                );
+                if (allCompleted) {
+                    container.innerHTML = `
+                        <div class="empty-state" style="color: var(--success-color);">
+                            <i class="fas fa-check-circle"></i>
+                            <p>今日药品已全部服用完毕</p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-clock"></i>
+                            <p>今日剩余药品已过服用时间</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="timeline" style="padding-left: 30px;">
+                    <div class="timeline-slot">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">
+                            ${nextSlot.time}
+                            <span class="timeline-period">${nextSlot.period} (下一次)</span>
+                        </div>
+                        <div class="timeline-medications">
+                            ${nextSlot.medications.filter(m => !m.completed).map(med => `
+                                <div class="timeline-med-item">
+                                    <div class="checkbox"></div>
+                                    <span class="timeline-med-name">${med.name}</span>
+                                    <span class="timeline-med-dosage">${med.dosage}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== Event Listeners ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navigation
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.dataset.section;
+                    navigateTo(section);
+                    document.getElementById('navLinks').classList.remove('active');
+                });
+            });
+
+            // New User Form
+            document.getElementById('newUserForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const userData = {
+                    nickname: document.getElementById('newUserNickname').value,
+                    gender: document.getElementById('newUserGender').value,
+                    age: document.getElementById('newUserAge').value,
+                    diseases: []
+                };
+                const newUser = UserManager.addUser(userData);
+                UserManager.setCurrentUserId(newUser.id);
+                closeUserModal();
+                renderUserSelector();
+                UserManager.updateDisplay();
+                updateDashboard();
+                showToast('用户已添加', 'success');
+            });
+
+            // User Info Form (Edit current user)
+            document.getElementById('userInfoForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const userId = UserManager.getCurrentUserId();
+                if (!userId) return;
+
+                const userData = {
+                    nickname: document.getElementById('userNickname').value,
+                    gender: document.getElementById('userGender').value,
+                    age: document.getElementById('userAge').value,
+                    diseases: document.getElementById('userConditions').value
+                        .split(',')
+                        .map(d => d.trim())
+                        .filter(d => d)
+                };
+                UserManager.updateUser(userId, userData);
+                toggleUserEdit();
+                renderUserSelector();
+                showToast('用户信息已保存', 'success');
+            });
+
+            // Stock Form (Global Medication Inventory)
+            document.getElementById('stockForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const id = document.getElementById('stockId').value;
+                const medData = {
+                    name: document.getElementById('stockName').value,
+                    stock: document.getElementById('stockQuantity').value
+                };
+
+                if (id) {
+                    StockManager.updateMedication(id, medData);
+                    showToast('药品库存已更新', 'success');
+                } else {
+                    StockManager.addMedication(medData);
+                    showToast('药品已添加到库存', 'success');
+                }
+
+                closeStockModal();
+                renderStockList();
+                updateDashboard();
+            });
+
+            // My Medication Form (User-specific)
+            document.getElementById('myMedForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const userId = UserManager.getCurrentUserId();
+                if (!userId) return;
+
+                const id = document.getElementById('myMedId').value;
+                const medData = {
+                    stockId: document.getElementById('myMedStockId').value,
+                    requirement: document.getElementById('myMedRequirement').value,
+                    dosage: document.getElementById('myMedDosage').value,
+                    frequency: document.getElementById('myMedFrequency').value,
+                    endDate: document.getElementById('myMedEndDate').value
+                };
+
+                if (id) {
+                    UserMedManager.updateMed(userId, id, medData);
+                    showToast('用药信息已更新', 'success');
+                } else {
+                    UserMedManager.addMed(userId, medData);
+                    showToast('用药已添加', 'success');
+                }
+
+                closeMyMedModal();
+                renderMyMedsList();
+                updateDashboard();
+            });
+
+            // Schedule Date Change
+            document.getElementById('scheduleDate').addEventListener('change', function() {
+                renderSchedule(this.value);
+            });
+
+            // Close modals on overlay click
+            document.getElementById('userModal').addEventListener('click', function(e) {
+                if (e.target === this) closeUserModal();
+            });
+            document.getElementById('stockModal').addEventListener('click', function(e) {
+                if (e.target === this) closeStockModal();
+            });
+            document.getElementById('myMedModal').addEventListener('click', function(e) {
+                if (e.target === this) closeMyMedModal();
+            });
+
+            // Initialize
+            renderUserSelector();
+            UserManager.updateDisplay();
+            updateDashboard();
+
+            // Start reminder checking if permission granted
+            if (Notification.permission === 'granted') {
+                ReminderManager.startChecking();
+            }
+
+            // Set today's date
+            document.getElementById('scheduleDate').value = ScheduleGenerator.formatDate(new Date());
+        });
+    </script>
+</body>
+</html>
